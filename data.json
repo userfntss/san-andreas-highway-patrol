@@ -1,0 +1,13 @@
+{
+  "secciones": [
+    {"id": "manual", "nombre": "Manual SAHP"},
+    {"id": "servidor", "nombre": "Normativa del servidor"},
+    {"id": "facciones", "nombre": "Normativa de facciones legales"},
+    {"id": "otros", "nombre": "Otros"}
+  ],
+  "entradas": [
+    {"id": "ejemplo-1", "seccion": "manual", "titulo": "Presentación del cuerpo", "contenido": "La San Andreas Highway Patrol (SAHP) es el cuerpo encargado de la seguridad vial y el control de las carreteras de San Andreas.\nEdita este texto desde data.json o con el comando /añadir del bot.", "fecha": "2026-12-02"},
+    {"id": "ejemplo-2", "seccion": "servidor", "titulo": "Normas generales", "contenido": "Respeto entre jugadores.\nProhibido el metagaming y el powergaming.\nSigue siempre las indicaciones del staff.", "fecha": "2026-12-02"},
+    {"id": "ejemplo-3", "seccion": "facciones", "titulo": "Coordinación entre facciones legales", "contenido": "Las facciones legales deben coordinarse por radio y respetar la cadena de mando en las intervenciones conjuntas.", "fecha": "2026-12-02"}
+  ]
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAHP · San Andreas Highway Patrol</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--khaki:#d8cdb0;--paper:#ece4cf;--brown:#2a2018;--sign:#0e5a3c;--gold:#b8872b;--line:#b9ab88}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--khaki);color:var(--brown);font:18px/1.65 'Newsreader',Georgia,serif}
+h1,h2,h3,.nav a,.tag{font-family:'Barlow Condensed','Arial Narrow',sans-serif}
+header{background:var(--sign);color:#fff;padding:2.5rem 1.5rem 2rem;border-bottom:6px solid var(--gold)}
+.sign{max-width:980px;margin:0 auto;border:4px solid #fff;border-radius:14px;padding:1.2rem 1.6rem;display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap}
+.shield{font:700 3.4rem/1 'Barlow Condensed',sans-serif;letter-spacing:.04em;border-right:3px solid #fff;padding-right:1.5rem}
+.sign h1{margin:0;font-size:2rem;line-height:1.1}
+.sign p{margin:.3rem 0 0;opacity:.9}
+.wrap{max-width:980px;margin:0 auto;padding:1.5rem;display:grid;grid-template-columns:230px 1fr;gap:2rem}
+.nav{position:sticky;top:1rem;align-self:start;display:flex;flex-direction:column;gap:.3rem}
+.nav a{color:var(--brown);text-decoration:none;font-size:1.25rem;font-weight:600;padding:.35rem .7rem;border-left:4px solid transparent}
+.nav a:hover,.nav a:focus-visible{border-color:var(--gold);background:var(--paper);outline:none}
+.nav a.on{border-color:var(--sign);background:var(--paper)}
+input{width:100%;font:inherit;padding:.6rem .8rem;border:2px solid var(--line);background:var(--paper);color:var(--brown);border-radius:6px;margin-bottom:1rem}
+input:focus-visible{outline:3px solid var(--gold)}
+h2{font-size:2.1rem;margin:0 0 1rem;color:var(--sign)}
+article{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--sign);padding:1rem 1.3rem;margin-bottom:1rem;border-radius:4px}
+article h3{margin:0;font-size:1.6rem}
+article p{margin:.6rem 0 0;max-width:68ch}
+.tag{font-size:1rem;color:#6b5a3d}
+.empty{padding:1.2rem;border:2px dashed var(--line);border-radius:6px}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.nav{position:static;flex-direction:row;flex-wrap:wrap}.shield{border:0;padding:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="sign">
+  <div class="shield">SAHP</div>
+  <div><h1>San Andreas Highway Patrol</h1><p>Manual, normativa y documentación oficial del cuerpo.</p></div>
+</div></header>
+<div class="wrap">
+  <nav class="nav" id="nav" aria-label="Secciones"></nav>
+  <main>
+    <input id="q" type="search" placeholder="Buscar en la documentación" aria-label="Buscar">
+    <div id="out"></div>
+  </main>
+</div>
+<script>
+let D={secciones:[],entradas:[]},sec=null,q="";
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function nav(){
+  $("#nav").innerHTML=['<a href="#" data-s="">Todo</a>',...D.secciones.map(s=>`<a href="#${esc(s.id)}" data-s="${esc(s.id)}">${esc(s.nombre)}</a>`)].join("");
+  document.querySelectorAll("#nav a").forEach(a=>{a.classList.toggle("on",(a.dataset.s||null)===sec);a.onclick=e=>{e.preventDefault();sec=a.dataset.s||null;render()}});
+}
+function render(){
+  nav();
+  const groups=D.secciones.filter(s=>!sec||s.id===sec);
+  let html="";
+  for(const s of groups){
+    const list=D.entradas.filter(e=>e.seccion===s.id&&(e.titulo+" "+e.contenido).toLowerCase().includes(q));
+    html+=`<h2 id="${esc(s.id)}">${esc(s.nombre)}</h2>`;
+    html+=list.length?list.map(e=>`<article><h3>${esc(e.titulo)}</h3><div class="tag">Actualizado: ${esc(e.fecha||"")}</div>${e.contenido.split("\n").filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join("")}</article>`).join(""):'<div class="empty">Todavía no hay contenido en esta sección.</div>';
+  }
+  $("#out").innerHTML=html;
+}
+$("#q").oninput=e=>{q=e.target.value.toLowerCase();render()};
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{D=d;sec=location.hash.slice(1)||null;render()}).catch(()=>{$("#out").innerHTML='<div class="empty">No se pudo cargar data.json. Abre la página desde GitHub Pages o con un servidor local.</div>'});
+</script>
+</body>
+</html>
